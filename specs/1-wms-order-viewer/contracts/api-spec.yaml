@@ -1,0 +1,285 @@
+openapi: 3.0.3
+info:
+  title: WMS Order Viewer API
+  description: |
+    REST API for the Warehouse Management System Order Viewer application. 
+    Provides endpoints to query user orders with filtering and pagination capabilities.
+    
+    **Demo Application**: This API is designed for local development only and does not include authentication.
+  version: 1.0.0
+  contact:
+    name: WMS Order Viewer Team
+
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+
+tags:
+  - name: orders
+    description: Order query operations
+
+paths:
+  /users/{username}/orders:
+    get:
+      tags:
+        - orders
+      summary: Get all orders for a specific user
+      description: |
+        Retrieves all orders associated with the specified username, with optional filtering by status.
+        Returns orders with embedded product items and shipment handler information.
+      operationId: getUserOrders
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Username to query orders for (alphanumeric, dot, underscore, hyphen)
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9._-]+$'
+            minLength: 3
+            maxLength: 50
+          example: john.doe
+        
+        - name: status
+          in: query
+          required: false
+          description: Filter orders by status (omit or use 'all' for no filtering)
+          schema:
+            type: string
+            enum: [all, pending, shipped, delivered]
+            default: all
+          example: pending
+        
+        - name: page
+          in: query
+          required: false
+          description: Page number for pagination (1-indexed)
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          example: 1
+        
+        - name: limit
+          in: query
+          required: false
+          description: Number of orders per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 100
+          example: 20
+      
+      responses:
+        '200':
+          description: Successfully retrieved orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderListResponse'
+              examples:
+                with_orders:
+                  summary: User with multiple orders
+                  value:
+                    orders:
+                      - id: 101
+                        order_type: Purchase Order
+                        placement_date: '2026-01-15T09:30:00'
+                        expected_delivery_date: '2026-02-20T17:00:00'
+                        status: shipped
+                        items:
+                          - product_name: Laptop
+                            quantity: 2
+                          - product_name: Mouse
+                            quantity: 5
+                        handler_name: Michael Santos
+                      - id: 102
+                        order_type: Return Order
+                        placement_date: '2026-01-20T14:15:00'
+                        expected_delivery_date: '2026-02-25T17:00:00'
+                        status: pending
+                        items:
+                          - product_name: Monitor
+                            quantity: 1
+                        handler_name: null
+                    total: 7
+                    page: 1
+                    limit: 100
+                
+                no_orders:
+                  summary: User with no orders
+                  value:
+                    orders: []
+                    total: 0
+                    page: 1
+                    limit: 100
+        
+        '400':
+          description: Bad request - invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_username:
+                  summary: Invalid username format
+                  value:
+                    detail: "Invalid username format. Must contain only alphanumeric characters, dots, underscores, and hyphens."
+                invalid_status:
+                  summary: Invalid status parameter
+                  value:
+                    detail: "Invalid status value. Must be one of: all, pending, shipped, delivered"
+        
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                user_not_found:
+                  summary: Username does not exist
+                  value:
+                    detail: "User 'nonexistent.user' not found"
+        
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "An unexpected error occurred. Please try again later."
+
+  /health:
+    get:
+      tags:
+        - system
+      summary: Health check endpoint
+      description: Returns the API health status
+      operationId: healthCheck
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: '2026-02-16T10:30:00'
+
+components:
+  schemas:
+    OrderListResponse:
+      type: object
+      required:
+        - orders
+        - total
+        - page
+        - limit
+      properties:
+        orders:
+          type: array
+          description: List of orders for the user
+          items:
+            $ref: '#/components/schemas/Order'
+        total:
+          type: integer
+          description: Total number of orders matching the query (for pagination)
+          example: 7
+        page:
+          type: integer
+          description: Current page number (1-indexed)
+          example: 1
+        limit:
+          type: integer
+          description: Number of orders per page
+          example: 100
+    
+    Order:
+      type: object
+      required:
+        - id
+        - order_type
+        - placement_date
+        - expected_delivery_date
+        - status
+        - items
+      properties:
+        id:
+          type: integer
+          description: Unique order identifier
+          example: 101
+        order_type:
+          type: string
+          description: Classification/type of the order
+          enum:
+            - Purchase Order
+            - Return Order
+            - Transfer Order
+            - Service Order
+          example: Purchase Order
+        placement_date:
+          type: string
+          format: date-time
+          description: When the order was placed (ISO 8601)
+          example: '2026-01-15T09:30:00'
+        expected_delivery_date:
+          type: string
+          format: date-time
+          description: Expected delivery date (ISO 8601)
+          example: '2026-02-20T17:00:00'
+        status:
+          type: string
+          description: Current order status
+          enum:
+            - pending
+            - shipped
+            - delivered
+          example: shipped
+        items:
+          type: array
+          description: List of products in the order
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        handler_name:
+          type: string
+          nullable: true
+          description: Name of warehouse staff assigned to handle shipment (null if unassigned)
+          example: Michael Santos
+    
+    OrderItem:
+      type: object
+      required:
+        - product_name
+        - quantity
+      properties:
+        product_name:
+          type: string
+          description: Name of the product
+          minLength: 1
+          maxLength: 100
+          example: Laptop
+        quantity:
+          type: integer
+          description: Number of units ordered
+          minimum: 1
+          example: 2
+    
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message
+          example: "User 'invalid.user' not found"

@@ -1,50 +1,182 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+  SYNC IMPACT REPORT
+  Version Change: initial → 1.0.0
+  Change Type: MAJOR - Initial ratification of constitution
+  
+  Modified Principles:
+  - [NEW] I. Template-First Development
+  - [NEW] II. Specification-Driven Development
+  - [NEW] III. Modular Component Architecture
+  - [NEW] IV. User Experience Priority
+  - [NEW] V. Quality & Type Safety
+  
+  Added Sections:
+  - Core Principles (5 principles defined)
+  - Development Standards
+  - Agent Workflow
+  - Governance
+  
+  Templates Status:
+  - ✅ plan-template.md - Includes "Constitution Check" gate
+  - ✅ spec-template.md - Aligned with requirement structure
+  - ✅ tasks-template.md - Follows modular task organization
+  - ⚠ All command files in .github/prompts/ - Review agent-specific guidance
+  
+  Follow-up TODOs: None
+-->
+
+# SpecKit Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Template-First Development
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+**All artifacts MUST originate from standardized templates.**
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- Every specification, plan, task list, and checklist begins with its corresponding template
+  from `.specify/templates/`
+- Templates define mandatory sections, structure, and documentation expectations
+- Deviation from templates requires explicit justification in the artifact
+- Template changes MUST be backward-compatible or include migration guidance
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: Templates ensure consistency across features, enable automated validation,
+and provide clear expectations for both humans and AI agents. They serve as living
+documentation of project standards.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Specification-Driven Development
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**No implementation begins without a complete, approved specification.**
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- User requirements MUST be captured as independently testable user stories with priorities
+  (P1, P2, P3...)
+- Specifications MUST include acceptance scenarios in Given-When-Then format
+- Each user story MUST be independently valuable and deliverable as a potential MVP
+  increment
+- Functional requirements MUST be explicitly enumerated and unambiguous; mark unclear
+  items with `NEEDS CLARIFICATION`
+- Implementation plans MUST pass a Constitution Check gate before proceeding
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale**: Clear specifications prevent scope creep, enable incremental delivery, and
+ensure all stakeholders share a common understanding before committing resources.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Modular Component Architecture
+
+**Every component MUST have a single, well-defined responsibility.**
+
+- Components MUST be independently testable without requiring the full system
+- Clear interfaces with explicit input/output contracts are mandatory
+- Dependencies MUST be documented and minimized
+- Shared functionality MUST be extracted into reusable modules, not duplicated
+- File organization MUST reflect logical boundaries (e.g., `models/`, `services/`,
+  `cli/`, `lib/`)
+
+**Rationale**: Single-responsibility components improve testability, reusability, and
+maintainability. They enable parallel development and reduce cognitive load when
+reasoning about system behavior.
+
+### IV. User Experience Priority
+
+**All interfaces — CLI, UI, documentation — MUST prioritize intuitive usability.**
+
+- User workflows MUST be optimized for common paths; minimize required steps
+- Error messages MUST be actionable, stating what went wrong and how to fix it
+- Loading states and progress indicators are mandatory for operations >1 second
+- Accessibility standards MUST be followed (keyboard navigation, screen reader support,
+  color contrast)
+- Setup instructions MUST include clear prerequisites, step-by-step guidance, and demo
+  data where applicable
+
+**Rationale**: Software value is realized only when users can effectively accomplish
+their goals. Intuitive UX reduces training costs, support burden, and user frustration.
+
+### V. Quality & Type Safety
+
+**Code MUST be maintainable, validated, and resilient.**
+
+- Type hints/annotations are mandatory in all function signatures and complex data
+  structures
+- Input validation MUST occur at system boundaries (API endpoints, CLI entry points,
+  file parsing)
+- Error handling MUST be comprehensive; no silent failures
+- Critical paths MUST have automated tests (unit, integration, or contract tests as
+  appropriate)
+- Code formatting and linting MUST be automated and enforced in CI
+
+**Rationale**: Type safety catches errors at development time rather than runtime.
+Comprehensive validation and error handling prevent cascading failures and improve
+debugging. Automated quality checks maintain consistency across contributors.
+
+## Development Standards
+
+**Technology Choices**:
+
+- Prefer established, well-documented frameworks over custom solutions
+- Use idiomatic patterns for the chosen language/framework
+- Document technology constraints in `plan.md` (language version, dependencies, platform
+  targets)
+
+**Documentation Requirements**:
+
+- READMEs MUST include setup, usage examples, and troubleshooting
+- Public APIs MUST have inline documentation (docstrings, comments)
+- Complex algorithms MUST include explanatory comments for non-obvious logic
+- Configuration options MUST be documented with expected values and effects
+
+**Code Organization**:
+
+- Project structure follows conventions in `plan-template.md` (single/web/mobile
+  patterns)
+- Tests mirror source structure under `tests/` directory
+- Configuration files reside at repository root or in `.specify/` for workflow
+  configuration
+
+## Agent Workflow
+
+**Command Sequence**:
+
+1. `/speckit.clarify` → Refine user requirements into structured questions
+2. `/speckit.specify` → Generate feature specification with user stories and
+   requirements
+3. `/speckit.plan` → Create implementation plan with technical context and constitution
+   check
+4. `/speckit.tasks` → Break plan into atomic, prioritized tasks organized by user story
+5. `/speckit.implement` → Execute tasks with test-first approach where specified
+6. `/speckit.checklist` → Validate deliverables against constitution and requirements
+
+**Agent Responsibilities**:
+
+- Agents MUST read relevant templates before generating artifacts
+- Agents MUST validate outputs against constitution principles
+- Agents MUST surface ambiguities as `NEEDS CLARIFICATION` rather than making
+  assumptions
+- Agents MUST reference prior artifacts (e.g., tasks reference plan, plan references
+  spec)
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+**Authority**: This constitution supersedes all other practices, guidelines, and
+preferences in conflict with it. When in doubt, constitution principles take precedence.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Amendment Process**:
+
+- Proposed amendments MUST include rationale and impact analysis
+- Version increments follow semantic versioning:
+  - **MAJOR**: Backward-incompatible changes (principle removal, redefinition)
+  - **MINOR**: Additive changes (new principle, expanded guidance)
+  - **PATCH**: Clarifications, typos, non-semantic refinements
+- Amendments MUST update this file and propagate changes to dependent templates
+- Update the Sync Impact Report (HTML comment at top of file) with each amendment
+
+**Compliance Verification**:
+
+- Constitution Check gate in `plan.md` MUST be completed before implementation
+- Violations MUST be justified in the "Complexity Tracking" section of the plan
+- Retrospectives SHOULD identify patterns of violations as candidates for principle
+  refinement
+- Agents performing quality checks (`/speckit.checklist`) MUST validate adherence to
+  principles
+
+**Runtime Guidance**: For agent-specific execution details not covered by the
+constitution, refer to command prompt files in `.github/prompts/speckit.*.prompt.md`.
+
+**Version**: 1.0.0 | **Ratified**: 2026-02-16 | **Last Amended**: 2026-02-16
